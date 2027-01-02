@@ -1,0 +1,30 @@
+# Đo tỉ lệ thắng của Jojo 2P: máy đấu máy, không hình. Trang đo trên máy tác giả tự gửi yêu cầu tới đây.
+name: do
+run-name: ${{ inputs.key }}
+on:
+  workflow_dispatch:
+    inputs:
+      key: { description: 'Mã lần đo', required: true, type: string }
+      ask: { description: 'Yêu cầu (JSON)', required: true, type: string }
+      shards: { description: 'Danh sách phần (JSON)', required: true, type: string }
+permissions:
+  contents: read
+jobs:
+  do:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '26.15.0' }
+      - run: node --no-warnings manh.mjs
+        env:
+          ASK: ${{ inputs.ask }}
+          SHARDS: ${{ inputs.shards }}
+          SHARD: ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with: { name: 'kq-${{ matrix.shard }}', path: kq.json, retention-days: 1 }
